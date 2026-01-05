@@ -1,0 +1,969 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Relógio de Ponto Digital</title>
+    <style>
+        :root {
+            --color-primary: #2080A0;
+            --color-primary-hover: #186B8B;
+            --color-primary-active: #155876;
+            --color-success: #22A855;
+            --color-warning: #FF9E00;
+            --color-error: #D81B3D;
+            --color-bg: #F5F5F5;
+            --color-surface: #FFFFFF;
+            --color-text: #1F2121;
+            --color-text-secondary: #626C7C;
+            --color-border: #E0E0E0;
+            --font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+            --radius: 8px;
+            --shadow-sm: 0 2px 8px rgba(0, 0, 0, 0.08);
+            --shadow-md: 0 4px 12px rgba(0, 0, 0, 0.12);
+        }
+
+        @media (prefers-color-scheme: dark) {
+            :root {
+                --color-bg: #1A1A1A;
+                --color-surface: #252525;
+                --color-text: #E8E8E8;
+                --color-text-secondary: #A0A0A0;
+                --color-border: #3A3A3A;
+            }
+        }
+
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        html {
+            font-size: 16px;
+            font-family: var(--font-family);
+        }
+
+        body {
+            background-color: var(--color-bg);
+            color: var(--color-text);
+            line-height: 1.6;
+            padding: 20px;
+            transition: background-color 0.3s, color 0.3s;
+        }
+
+        .container {
+            max-width: 600px;
+            margin: 0 auto;
+        }
+
+        .header {
+            text-align: center;
+            margin-bottom: 40px;
+        }
+
+        .header h1 {
+            font-size: 32px;
+            font-weight: 600;
+            margin-bottom: 8px;
+            color: var(--color-primary);
+        }
+
+        .header p {
+            font-size: 14px;
+            color: var(--color-text-secondary);
+        }
+
+        .card {
+            background-color: var(--color-surface);
+            border-radius: var(--radius);
+            padding: 32px 24px;
+            box-shadow: var(--shadow-md);
+            margin-bottom: 24px;
+        }
+
+        .timer-display {
+            background: linear-gradient(135deg, var(--color-primary), var(--color-primary-hover));
+            color: white;
+            padding: 40px;
+            border-radius: var(--radius);
+            text-align: center;
+            margin-bottom: 32px;
+        }
+
+        .timer-display .label {
+            font-size: 14px;
+            opacity: 0.9;
+            margin-bottom: 16px;
+            text-transform: uppercase;
+            letter-spacing: 1px;
+            font-weight: 500;
+        }
+
+        .timer-display .time {
+            font-size: 56px;
+            font-weight: 600;
+            font-family: 'Courier New', monospace;
+            letter-spacing: 2px;
+            margin-bottom: 8px;
+        }
+
+        .timer-display .status {
+            font-size: 14px;
+            opacity: 0.85;
+        }
+
+        .status-bar {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 16px;
+            margin-bottom: 24px;
+        }
+
+        .status-item {
+            background-color: var(--color-surface);
+            border: 1px solid var(--color-border);
+            padding: 16px;
+            border-radius: var(--radius);
+            text-align: center;
+        }
+
+        .status-item .label {
+            font-size: 12px;
+            color: var(--color-text-secondary);
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+            margin-bottom: 8px;
+            font-weight: 500;
+        }
+
+        .status-item .value {
+            font-size: 20px;
+            font-weight: 600;
+            color: var(--color-primary);
+            font-family: 'Courier New', monospace;
+        }
+
+        .button-group {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 12px;
+            margin-bottom: 16px;
+        }
+
+        .button-group.full {
+            grid-template-columns: 1fr;
+        }
+
+        button {
+            padding: 14px 20px;
+            border: none;
+            border-radius: var(--radius);
+            font-size: 14px;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            font-family: var(--font-family);
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+        }
+
+        button:focus {
+            outline: none;
+            box-shadow: 0 0 0 3px rgba(32, 128, 160, 0.3);
+        }
+
+        button:disabled {
+            opacity: 0.5;
+            cursor: not-allowed;
+        }
+
+        .btn-primary {
+            background-color: var(--color-primary);
+            color: white;
+        }
+
+        .btn-primary:hover:not(:disabled) {
+            background-color: var(--color-primary-hover);
+            box-shadow: var(--shadow-md);
+        }
+
+        .btn-primary:active:not(:disabled) {
+            background-color: var(--color-primary-active);
+        }
+
+        .btn-success {
+            background-color: var(--color-success);
+            color: white;
+        }
+
+        .btn-success:hover:not(:disabled) {
+            background-color: #1E8D46;
+            box-shadow: var(--shadow-md);
+        }
+
+        .btn-warning {
+            background-color: var(--color-warning);
+            color: white;
+        }
+
+        .btn-warning:hover:not(:disabled) {
+            background-color: #E68800;
+            box-shadow: var(--shadow-md);
+        }
+
+        .btn-error {
+            background-color: var(--color-error);
+            color: white;
+        }
+
+        .btn-error:hover:not(:disabled) {
+            background-color: #C1152F;
+            box-shadow: var(--shadow-md);
+        }
+
+        .btn-secondary {
+            background-color: var(--color-border);
+            color: var(--color-text);
+        }
+
+        .btn-secondary:hover:not(:disabled) {
+            background-color: #D4D4D4;
+        }
+
+        .summary-screen {
+            display: none;
+        }
+
+        .summary-screen.active {
+            display: block;
+        }
+
+        .summary-title {
+            font-size: 28px;
+            font-weight: 600;
+            color: var(--color-success);
+            text-align: center;
+            margin-bottom: 32px;
+        }
+
+        .summary-items {
+            display: flex;
+            flex-direction: column;
+            gap: 16px;
+            margin-bottom: 32px;
+        }
+
+        .summary-item {
+            background-color: var(--color-bg);
+            border-left: 4px solid var(--color-primary);
+            padding: 16px;
+            border-radius: 4px;
+        }
+
+        .summary-item.work {
+            border-left-color: #22A855;
+            background-color: rgba(34, 168, 85, 0.08);
+        }
+
+        .summary-item.pause {
+            border-left-color: #FF9E00;
+            background-color: rgba(255, 158, 0, 0.08);
+        }
+
+        .summary-item.elapsed {
+            border-left-color: var(--color-primary);
+            background-color: rgba(32, 128, 160, 0.08);
+        }
+
+        .summary-item.start-end {
+            border-left-color: #6B4FB0;
+            background-color: rgba(107, 79, 176, 0.08);
+        }
+
+        .summary-grid {
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            gap: 12px;
+            margin-bottom: 32px;
+        }
+
+        .summary-card {
+            aspect-ratio: 1;
+            background-color: var(--color-bg);
+            border: 1px solid var(--color-border);
+            border-radius: var(--radius);
+            padding: 16px;
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            align-items: center;
+            text-align: center;
+        }
+
+        .summary-card.work {
+            border-color: #22A855;
+            background-color: rgba(34, 168, 85, 0.08);
+        }
+
+        .summary-card.pause {
+            border-color: #FF9E00;
+            background-color: rgba(255, 158, 0, 0.08);
+        }
+
+        .summary-card.elapsed {
+            border-color: var(--color-primary);
+            background-color: rgba(32, 128, 160, 0.08);
+        }
+
+        .summary-card.start-end {
+            border-color: #6B4FB0;
+            background-color: rgba(107, 79, 176, 0.08);
+        }
+
+        .summary-card .label {
+            font-size: 11px;
+            color: var(--color-text-secondary);
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+            margin-bottom: 8px;
+            font-weight: 600;
+        }
+
+        .summary-card .value {
+            font-size: 16px;
+            font-weight: 600;
+            color: var(--color-text);
+            font-family: 'Courier New', monospace;
+            word-break: break-word;
+        }
+
+        .summary-item .label {
+            font-size: 12px;
+            color: var(--color-text-secondary);
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+            margin-bottom: 4px;
+            font-weight: 600;
+        }
+
+        .summary-item .value {
+            font-size: 18px;
+            font-weight: 600;
+            color: var(--color-text);
+            font-family: 'Courier New', monospace;
+        }
+
+        .session-controls {
+            display: flex;
+            flex-direction: column;
+            gap: 12px;
+        }
+
+        .hidden {
+            display: none !important;
+        }
+
+        @media (max-width: 768px) {
+            .summary-grid {
+                grid-template-columns: repeat(2, 1fr);
+            }
+
+            .timer-display .time {
+                font-size: 48px;
+            }
+
+            .card {
+                padding: 24px 16px;
+            }
+
+            .header h1 {
+                font-size: 28px;
+            }
+
+            .button-group {
+                gap: 10px;
+            }
+
+            button {
+                padding: 12px 16px;
+                font-size: 13px;
+            }
+        }
+
+        @media (max-width: 480px) {
+            .container {
+                padding: 0;
+            }
+
+            .header {
+                margin-bottom: 30px;
+            }
+
+            .header h1 {
+                font-size: 24px;
+            }
+
+            .header p {
+                font-size: 12px;
+            }
+
+            .card {
+                padding: 20px 12px;
+                margin-bottom: 16px;
+                border-radius: 6px;
+            }
+
+            .timer-display {
+                padding: 30px 20px;
+                margin-bottom: 20px;
+                border-radius: 6px;
+            }
+
+            .timer-display .label {
+                font-size: 12px;
+                margin-bottom: 12px;
+                letter-spacing: 0.5px;
+            }
+
+            .timer-display .time {
+                font-size: 40px;
+                letter-spacing: 1px;
+                margin-bottom: 6px;
+            }
+
+            .timer-display .status {
+                font-size: 12px;
+            }
+
+            .status-bar {
+                grid-template-columns: 1fr;
+                gap: 12px;
+                margin-bottom: 16px;
+            }
+
+            .status-item {
+                padding: 12px;
+            }
+
+            .status-item .label {
+                font-size: 10px;
+                margin-bottom: 6px;
+            }
+
+            .status-item .value {
+                font-size: 18px;
+            }
+
+            .summary-grid {
+                grid-template-columns: 1fr;
+                gap: 10px;
+                margin-bottom: 20px;
+            }
+
+            .summary-card {
+                aspect-ratio: auto;
+                min-height: 100px;
+                padding: 12px;
+            }
+
+            .summary-card .label {
+                font-size: 10px;
+                margin-bottom: 6px;
+            }
+
+            .summary-card .value {
+                font-size: 14px;
+            }
+
+            .summary-title {
+                font-size: 24px;
+                margin-bottom: 24px;
+            }
+
+            .button-group {
+                grid-template-columns: 1fr;
+                gap: 10px;
+                margin-bottom: 12px;
+            }
+
+            button {
+                padding: 12px 16px;
+                font-size: 13px;
+                letter-spacing: 0.3px;
+            }
+        }
+
+        @media (max-width: 375px) {
+            .header h1 {
+                font-size: 22px;
+            }
+
+            .timer-display .time {
+                font-size: 36px;
+            }
+
+            .timer-display {
+                padding: 25px 16px;
+            }
+
+            .card {
+                padding: 16px 10px;
+            }
+
+            .summary-card .value {
+                font-size: 13px;
+            }
+
+            .status-item .value {
+                font-size: 16px;
+            }
+
+            button {
+                padding: 10px 12px;
+                font-size: 12px;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <div class="header">
+            <h1>Relógio de Ponto - 99/UBER</h1>
+            <p>Criado por Max Felix</p>
+        </div>
+
+        <!-- Main work session card -->
+        <div class="card">
+            <div class="timer-display">
+                <div class="label">Tempo Total Trabalhado</div>
+                <div class="time" id="timerDisplay">00:00:00</div>
+                <div class="status" id="timerStatus">Parado</div>
+            </div>
+
+            <div class="status-bar">
+                <div class="status-item">
+                    <div class="label">Tempo em Pausa</div>
+                    <div class="value" id="pauseDisplay">00:00:00</div>
+                </div>
+                <div class="status-item">
+                    <div class="label">Início do Turno</div>
+                    <div class="value" id="startTimeDisplay">--:--</div>
+                </div>
+            </div>
+
+            <div class="session-controls">
+                <div class="button-group" id="initialButtons">
+                    <button class="btn-success" id="startBtn">Iniciar Trabalho</button>
+                </div>
+
+                <div class="button-group hidden" id="workingButtons">
+                    <button class="btn-warning" id="pauseBtn">Pausar</button>
+                    <button class="btn-error" id="endBtn">Finalizar Trabalho</button>
+                </div>
+
+                <div class="button-group hidden" id="pausedButtons">
+                    <button class="btn-success" id="resumeBtn">Voltar ao Trabalho</button>
+                    <button class="btn-error" id="endFromPauseBtn">Finalizar Trabalho</button>
+                </div>
+            </div>
+        </div>
+
+        <!-- Summary screen -->
+        <div class="card summary-screen" id="summaryScreen">
+            <div class="summary-title">✓ Turno Finalizado</div>
+            
+            <div class="summary-grid">
+                <div class="summary-card start-end">
+                    <div class="label">Horário de Início</div>
+                    <div class="value" id="summaryStartTime">--:--</div>
+                </div>
+                <div class="summary-card start-end">
+                    <div class="label">Horário de Término</div>
+                    <div class="value" id="summaryEndTime">--:--</div>
+                </div>
+                <div class="summary-card elapsed">
+                    <div class="label">Tempo total</div>
+                    <div class="value" id="summaryTotalElapsed">00:00:00</div>
+                </div>
+                <div class="summary-card work">
+                    <div class="label">Tempo Trabalhado</div>
+                    <div class="value" id="summaryTotalWork">00:00:00</div>
+                </div>
+                <div class="summary-card pause">
+                    <div class="label">Tempo em Pausa</div>
+                    <div class="value" id="summaryTotalPause">00:00:00</div>
+                </div>
+            </div>
+
+            <div class="session-controls">
+                <button class="btn-primary btn-secondary" id="resetBtn">Novo Registro</button>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        // State management
+        const state = {
+            startTime: null,
+            pauseTime: null,
+            resumeTime: null,
+            totalPauseTime: 0,
+            isRunning: false,
+            isPaused: false,
+            timerInterval: null,
+            endTime: null
+        };
+
+        // DOM elements
+        const timerDisplay = document.getElementById('timerDisplay');
+        const timerStatus = document.getElementById('timerStatus');
+        const pauseDisplay = document.getElementById('pauseDisplay');
+        const startTimeDisplay = document.getElementById('startTimeDisplay');
+        
+        const initialButtons = document.getElementById('initialButtons');
+        const workingButtons = document.getElementById('workingButtons');
+        const pausedButtons = document.getElementById('pausedButtons');
+        const summaryScreen = document.getElementById('summaryScreen');
+        
+        const startBtn = document.getElementById('startBtn');
+        const pauseBtn = document.getElementById('pauseBtn');
+        const endBtn = document.getElementById('endBtn');
+        const resumeBtn = document.getElementById('resumeBtn');
+        const endFromPauseBtn = document.getElementById('endFromPauseBtn');
+        const resetBtn = document.getElementById('resetBtn');
+
+        // Load saved data from localStorage
+        function loadState() {
+            const savedState = localStorage.getItem('workSessionState');
+            if (savedState) {
+                const parsed = JSON.parse(savedState);
+                state.startTime = parsed.startTime ? new Date(parsed.startTime) : null;
+                state.pauseTime = parsed.pauseTime ? new Date(parsed.pauseTime) : null;
+                state.resumeTime = parsed.resumeTime ? new Date(parsed.resumeTime) : null;
+                state.totalPauseTime = parsed.totalPauseTime || 0;
+                state.isRunning = parsed.isRunning || false;
+                state.isPaused = parsed.isPaused || false;
+                state.endTime = parsed.endTime ? new Date(parsed.endTime) : null;
+
+                if (state.endTime) {
+                    displaySummary();
+                } else if (state.isRunning || state.isPaused) {
+                    restoreSession();
+                }
+            }
+        }
+
+        // Save state to localStorage
+        function saveState() {
+            const toSave = {
+                startTime: state.startTime,
+                pauseTime: state.pauseTime,
+                resumeTime: state.resumeTime,
+                totalPauseTime: state.totalPauseTime,
+                isRunning: state.isRunning,
+                isPaused: state.isPaused,
+                endTime: state.endTime
+            };
+            localStorage.setItem('workSessionState', JSON.stringify(toSave));
+        }
+
+        // Format time as HH:MM:SS
+        function formatTime(milliseconds) {
+            const totalSeconds = Math.floor(milliseconds / 1000);
+            const hours = Math.floor(totalSeconds / 3600);
+            const minutes = Math.floor((totalSeconds % 3600) / 60);
+            const seconds = totalSeconds % 60;
+
+            return `${String(hours).padStart(2, '0')}:${String(minutes).padStart(2, '0')}:${String(seconds).padStart(2, '0')}`;
+        }
+
+        // Format date and time
+        function formatDateTime(date) {
+            if (!date) return '--:--';
+            const hours = String(date.getHours()).padStart(2, '0');
+            const minutes = String(date.getMinutes()).padStart(2, '0');
+            return `${hours}:${minutes}`;
+        }
+
+        // Update timer display
+        function updateTimer() {
+            if (!state.startTime) return;
+
+            const now = new Date();
+            let elapsedMs;
+
+            if (state.isPaused) {
+                elapsedMs = state.pauseTime - state.startTime - state.totalPauseTime;
+            } else {
+                elapsedMs = now - state.startTime - state.totalPauseTime;
+            }
+
+            if (elapsedMs < 0) elapsedMs = 0;
+
+            timerDisplay.textContent = formatTime(elapsedMs);
+
+            // Update pause display
+            let currentPauseMs = state.totalPauseTime;
+            if (state.isPaused && state.pauseTime) {
+                currentPauseMs += now - state.pauseTime;
+            }
+            pauseDisplay.textContent = formatTime(currentPauseMs);
+
+            // Update start time display
+            startTimeDisplay.textContent = formatDateTime(state.startTime);
+        }
+
+        // Start work session
+        function handleStart() {
+            state.startTime = new Date();
+            state.isRunning = true;
+            state.isPaused = false;
+            state.totalPauseTime = 0;
+            state.pauseTime = null;
+            state.resumeTime = null;
+            state.endTime = null;
+
+            updateUIState();
+            startTimer();
+            saveState();
+        }
+
+        // Pause work
+        function handlePause() {
+            state.isPaused = true;
+            state.isRunning = false;
+            state.pauseTime = new Date();
+            timerStatus.textContent = 'Em Pausa';
+
+            updateUIState();
+            saveState();
+        }
+
+        // Resume work
+        function handleResume() {
+            const pauseDuration = new Date() - state.pauseTime;
+            state.totalPauseTime += pauseDuration;
+            state.resumeTime = new Date();
+            state.isPaused = false;
+            state.isRunning = true;
+            state.pauseTime = null;
+            timerStatus.textContent = 'Trabalhando';
+
+            updateUIState();
+            startTimer();
+            saveState();
+        }
+
+        // End work session
+        function handleEnd() {
+            state.endTime = new Date();
+            state.isRunning = false;
+            state.isPaused = false;
+
+            if (state.timerInterval) {
+                clearInterval(state.timerInterval);
+                state.timerInterval = null;
+            }
+
+            displaySummary();
+            saveState();
+        }
+
+        // Display summary screen
+        function displaySummary() {
+            const totalElapsed = state.endTime - state.startTime;
+            const totalWork = totalElapsed - state.totalPauseTime;
+
+            document.getElementById('summaryStartTime').textContent = formatDateTime(state.startTime);
+            document.getElementById('summaryEndTime').textContent = formatDateTime(state.endTime);
+            document.getElementById('summaryTotalWork').textContent = formatTime(totalWork);
+            document.getElementById('summaryTotalPause').textContent = formatTime(state.totalPauseTime);
+            document.getElementById('summaryTotalElapsed').textContent = formatTime(totalElapsed);
+
+            // Hide main controls
+            initialButtons.classList.add('hidden');
+            workingButtons.classList.add('hidden');
+            pausedButtons.classList.add('hidden');
+            timerStatus.textContent = 'Finalizado';
+
+            // Show summary
+            summaryScreen.classList.add('active');
+        }
+
+        // Draw pie chart with slices
+        function drawPieChart() {
+            const canvas = document.getElementById('pieChart');
+            if (!canvas) return;
+            
+            const ctx = canvas.getContext('2d');
+            const totalElapsed = state.endTime - state.startTime;
+            const totalWork = totalElapsed - state.totalPauseTime;
+            const totalPause = state.totalPauseTime;
+            
+            if (totalElapsed === 0) return;
+            
+            const centerX = canvas.width / 2;
+            const centerY = canvas.height / 2;
+            const radius = 80;
+            
+            // Clear canvas
+            ctx.clearRect(0, 0, canvas.width, canvas.height);
+            
+            // Calculate angles
+            const workAngle = (totalWork / totalElapsed) * 2 * Math.PI;
+            const pauseAngle = (totalPause / totalElapsed) * 2 * Math.PI;
+            
+            // Draw work slice (green)
+            ctx.fillStyle = '#22A855';
+            ctx.beginPath();
+            ctx.moveTo(centerX, centerY);
+            ctx.arc(centerX, centerY, radius, 0, workAngle);
+            ctx.lineTo(centerX, centerY);
+            ctx.closePath();
+            ctx.fill();
+            
+            // Draw border for work slice
+            ctx.strokeStyle = '#FFFFFF';
+            ctx.lineWidth = 2;
+            ctx.beginPath();
+            ctx.moveTo(centerX, centerY);
+            ctx.arc(centerX, centerY, radius, 0, workAngle);
+            ctx.lineTo(centerX, centerY);
+            ctx.closePath();
+            ctx.stroke();
+            
+            // Draw pause slice (orange)
+            ctx.fillStyle = '#FF9E00';
+            ctx.beginPath();
+            ctx.moveTo(centerX, centerY);
+            ctx.arc(centerX, centerY, radius, workAngle, workAngle + pauseAngle);
+            ctx.lineTo(centerX, centerY);
+            ctx.closePath();
+            ctx.fill();
+            
+            // Draw border for pause slice
+            ctx.strokeStyle = '#FFFFFF';
+            ctx.lineWidth = 2;
+            ctx.beginPath();
+            ctx.moveTo(centerX, centerY);
+            ctx.arc(centerX, centerY, radius, workAngle, workAngle + pauseAngle);
+            ctx.lineTo(centerX, centerY);
+            ctx.closePath();
+            ctx.stroke();
+            
+            // Draw labels inside slices
+            ctx.fillStyle = '#FFFFFF';
+            ctx.font = 'bold 14px Arial';
+            ctx.textAlign = 'center';
+            ctx.textBaseline = 'middle';
+            
+            // Work slice label
+            const workLabelAngle = workAngle / 2;
+            const workLabelX = centerX + Math.cos(workLabelAngle - Math.PI / 2) * (radius * 0.65);
+            const workLabelY = centerY + Math.sin(workLabelAngle - Math.PI / 2) * (radius * 0.65);
+            const workPercent = Math.round((totalWork / totalElapsed) * 100);
+            ctx.fillText(workPercent + '%', workLabelX, workLabelY);
+            
+            // Pause slice label
+            const pauseLabelAngle = workAngle + pauseAngle / 2;
+            const pauseLabelX = centerX + Math.cos(pauseLabelAngle - Math.PI / 2) * (radius * 0.65);
+            const pauseLabelY = centerY + Math.sin(pauseLabelAngle - Math.PI / 2) * (radius * 0.65);
+            const pausePercent = Math.round((totalPause / totalElapsed) * 100);
+            ctx.fillText(pausePercent + '%', pauseLabelX, pauseLabelY);
+            
+            // Draw center circle for donut effect
+            ctx.fillStyle = 'var(--color-surface)';
+            ctx.beginPath();
+            ctx.arc(centerX, centerY, 50, 0, 2 * Math.PI);
+            ctx.fill();
+        }
+
+        // Reset for new session
+        function handleReset() {
+            state.startTime = null;
+            state.pauseTime = null;
+            state.resumeTime = null;
+            state.totalPauseTime = 0;
+            state.isRunning = false;
+            state.isPaused = false;
+            state.endTime = null;
+
+            if (state.timerInterval) {
+                clearInterval(state.timerInterval);
+                state.timerInterval = null;
+            }
+
+            timerDisplay.textContent = '00:00:00';
+            timerStatus.textContent = 'Parado';
+            pauseDisplay.textContent = '00:00:00';
+            startTimeDisplay.textContent = '--:--';
+
+            summaryScreen.classList.remove('active');
+            initialButtons.classList.remove('hidden');
+            workingButtons.classList.add('hidden');
+            pausedButtons.classList.add('hidden');
+
+            localStorage.removeItem('workSessionState');
+        }
+
+        // Start the timer interval
+        function startTimer() {
+            if (state.timerInterval) {
+                clearInterval(state.timerInterval);
+            }
+            state.timerInterval = setInterval(updateTimer, 100);
+            updateTimer();
+        }
+
+        // Restore session after page reload
+        function restoreSession() {
+            if (state.isRunning) {
+                timerStatus.textContent = 'Trabalhando';
+                startTimer();
+                initialButtons.classList.add('hidden');
+                workingButtons.classList.remove('hidden');
+                pausedButtons.classList.add('hidden');
+            } else if (state.isPaused) {
+                timerStatus.textContent = 'Em Pausa';
+                updateTimer();
+                initialButtons.classList.add('hidden');
+                workingButtons.classList.add('hidden');
+                pausedButtons.classList.remove('hidden');
+            }
+        }
+
+        // Update UI state based on current state
+        function updateUIState() {
+            if (state.isRunning && !state.isPaused) {
+                initialButtons.classList.add('hidden');
+                workingButtons.classList.remove('hidden');
+                pausedButtons.classList.add('hidden');
+                timerStatus.textContent = 'Trabalhando';
+            } else if (state.isPaused) {
+                initialButtons.classList.add('hidden');
+                workingButtons.classList.add('hidden');
+                pausedButtons.classList.remove('hidden');
+                timerStatus.textContent = 'Em Pausa';
+            } else {
+                initialButtons.classList.remove('hidden');
+                workingButtons.classList.add('hidden');
+                pausedButtons.classList.add('hidden');
+                timerStatus.textContent = 'Parado';
+            }
+        }
+
+        // Event listeners
+        startBtn.addEventListener('click', handleStart);
+        pauseBtn.addEventListener('click', handlePause);
+        resumeBtn.addEventListener('click', handleResume);
+        endBtn.addEventListener('click', handleEnd);
+        endFromPauseBtn.addEventListener('click', handleEnd);
+        resetBtn.addEventListener('click', handleReset);
+
+        // Initialize
+        loadState();
+        updateTimer();
+    </script>
+</body>
+</html>
