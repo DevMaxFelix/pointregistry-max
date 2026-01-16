@@ -83,7 +83,7 @@
         }
 
         .timer-display {
-            background: linear-gradient(135deg, var(--color-primary), var(--color-primary-hover));
+            background-color: #073b0b;
             color: white;
             padding: 40px;
             border-radius: var(--radius);
@@ -102,7 +102,7 @@
 
         .timer-display .time {
             font-size: 56px;
-            font-weight: 600;
+            font-weight: 800;
             font-family: 'Courier New', monospace;
             letter-spacing: 2px;
             margin-bottom: 8px;
@@ -313,12 +313,12 @@
 
         .summary-card.elapsed {
             border-color: var(--color-primary);
-            background-color: rgba(32, 128, 160, 0.08);
+            background-color: rgba(0, 82, 235, 0.08);
         }
 
         .summary-card.start-end {
-            border-color: #6B4FB0;
-            background-color: rgba(107, 79, 176, 0.08);
+            border-color: #5ab04f;
+            background-color: rgba(7, 141, 7, 0.08);
         }
 
         .summary-card .label {
@@ -331,7 +331,7 @@
         }
 
         .summary-card .value {
-            font-size: 16px;
+            font-size: 28px;
             font-weight: 600;
             color: var(--color-text);
             font-family: 'Courier New', monospace;
@@ -443,11 +443,11 @@
             }
 
             .status-item {
-                padding: 12px;
+                padding: 13px;
             }
 
             .status-item .label {
-                font-size: 10px;
+                font-size: 14px;
                 margin-bottom: 6px;
             }
 
@@ -468,12 +468,12 @@
             }
 
             .summary-card .label {
-                font-size: 10px;
+                font-size: 12px;
                 margin-bottom: 6px;
             }
 
             .summary-card .value {
-                font-size: 14px;
+                font-size: 29px;
             }
 
             .summary-title {
@@ -571,15 +571,15 @@
 
         <!-- Summary screen -->
         <div class="card summary-screen" id="summaryScreen">
-            <div class="summary-title">✓ Turno Finalizado</div>
+            <div class="summary-title">Turno Finalizado</div>
             
             <div class="summary-grid">
                 <div class="summary-card start-end">
-                    <div class="label">Horário de Início</div>
+                    <div class="label">✅ Horário de Início</div>
                     <div class="value" id="summaryStartTime">--:--</div>
                 </div>
                 <div class="summary-card start-end">
-                    <div class="label">Horário de Término</div>
+                    <div class="label">🏁 Horário de Término</div>
                     <div class="value" id="summaryEndTime">--:--</div>
                 </div>
                 <div class="summary-card elapsed">
